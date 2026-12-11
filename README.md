@@ -1,4 +1,4 @@
-# Expense Tracker (FastAPI + SQLite)
+# Expense Tracker (React + FastAPI + SQLite)
 
 Log expenses in naira, set monthly budgets per category, see a 6-month trend and export CSV.
 
@@ -14,3 +14,9 @@ This suits one user and a single instance (backup under 1 MB).
 ## Run locally
     pip install -r requirements.txt
     APP_PASSWORD=secret uvicorn main:app --reload
+
+## Changing the screen
+The React source is in `frontend/`. Render serves the built files in `static/`,
+so rebuild and commit them after any change:
+
+    cd frontend && npm install && npm run build
