@@ -137,7 +137,8 @@ def home(month: str = ""):
         f'<div class="row"><div>{escape(category)} · <b>{naira(kobo)}</b>'
         f'<div class="small">{spent_on} {escape(note)}</div></div>'
         f'<form method="post" action="/delete/{expense_id}" '
-        "onsubmit=\"return confirm('Delete this expense?')\">"
+        "onsubmit=\"if(!confirm('Delete this expense?'))return false;"
+        "const b=this.querySelector('button');b.disabled=true;b.textContent='Deleting\u2026'\">"
         f'<input type="hidden" name="month" value="{month}">'
         '<button class="x" aria-label="Delete">✕</button></form></div>'
         for expense_id, spent_on, category, kobo, note in rows)
