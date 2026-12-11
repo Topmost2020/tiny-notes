@@ -1,19 +1,15 @@
-# Tiny Notes (FastAPI + SQLite)
+# Expense Tracker (FastAPI + SQLite)
+
+Log expenses in naira, set monthly budgets per category, see a 6-month trend and export CSV.
+
+## Settings (Render > Environment)
+- `APP_PASSWORD`: long password for the app. The browser asks for it; any username works.
+- `BACKUP_REPO`: a **private** repo, e.g. `<owner>/tiny-notes-data`.
+- `GITHUB_TOKEN`: fine-grained token for that repo only, Contents: Read and write.
+
+The database is copied to the backup repo after every change and restored on startup.
+This suits one user and a single instance (backup under 1 MB).
 
 ## Run locally
     pip install -r requirements.txt
-    uvicorn main:app --reload
-Open http://127.0.0.1:8000
-
-## Deploy on Render
-1. Push these files to a GitHub repo.
-2. In Render: New > Blueprint, pick the repo, then apply.
-
-## Keep notes across restarts
-The app copies notes.db to a GitHub repo after every change and restores it on startup.
-
-1. Create a **private** repo, e.g. `tiny-notes-data`, with a README.
-2. Create a fine-grained token limited to that repo, with Contents: Read and write.
-3. In Render, set `BACKUP_REPO=<owner>/tiny-notes-data` and `GITHUB_TOKEN=<token>`.
-
-Never commit the token. This suits a small, single-instance app (backup under 1 MB).
+    APP_PASSWORD=secret uvicorn main:app --reload
