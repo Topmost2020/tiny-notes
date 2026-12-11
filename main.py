@@ -4,6 +4,7 @@ import io
 import os
 import re
 import time
+from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from html import escape
@@ -34,8 +35,14 @@ def guard(request: Request, login: HTTPBasicCredentials = Depends(basic)):
             raise HTTPException(403, "Cross-site request blocked")
 
 
+@asynccontextmanager
+async def lifespan(app):
+    yield
+    db.flush()
+
+
 db.init()
-app = FastAPI(dependencies=[Depends(guard)], docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(lifespan=lifespan, dependencies=[Depends(guard)], docs_url=None, redoc_url=None, openapi_url=None)
 
 PAGE = """<!doctype html><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -93,10 +100,9 @@ def bar(label, value, width, over=False):
             f'style="width:{min(width, 100):.0f}%"></div></div>')
 
 
-@app.exception_handler(db.NotSaved)
-def not_saved(request, error):
-    return page(f"<h1>Not saved</h1><p>The backup failed ({error}). "
-                'Check the token and repo settings.</p><a href="/">Back</a>', 503)
+@app.get("/status")
+def status():
+    return Response(db.status(), media_type="text/plain; charset=utf-8")
 
 
 @app.get("/")
@@ -137,9 +143,16 @@ def home(month: str = ""):
         for expense_id, spent_on, category, kobo, note in rows)
 
     title = date.fromisoformat(month + "-01").strftime("%B %Y")
-    warning = "" if db.BACKUP_ON else "<p><b>Backup off:</b> data will be lost on restart.</p>"
     default_day = today.isoformat() if month == today.strftime("%Y-%m") else month + "-01"
-    return page(f"""<h1>Expense Tracker</h1>{warning}
+    return page(f"""<h1>Expense Tracker</h1><p class="small" id="backup">{db.status()}</p>
+<script>
+const note = document.getElementById("backup")
+const timer = setInterval(async () => {{
+  const reply = await fetch("/status")
+  if (reply.ok) note.textContent = await reply.text()
+  if (note.textContent.startsWith("All") || note.textContent.startsWith("Backup off")) clearInterval(timer)
+}}, 2000)
+</script>
 <div class="row"><a href="/?month={shift(month, -1)}">‹ Previous</a><b>{title}</b>
 <a href="/?month={shift(month, 1)}">Next ›</a></div>
 <div class="total">{naira(total)}</div>

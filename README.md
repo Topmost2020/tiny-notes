@@ -7,7 +7,8 @@ Log expenses in naira, set monthly budgets per category, see a 6-month trend and
 - `BACKUP_REPO`: a **private** repo, e.g. `<owner>/tiny-notes-data`.
 - `GITHUB_TOKEN`: fine-grained token for that repo only, Contents: Read and write.
 
-The database is copied to the backup repo after every change and restored on startup.
+Changes are copied to the backup repo in the background and restored on startup.
+The page shows the backup status; a restart before an upload finishes can lose that change.
 This suits one user and a single instance (backup under 1 MB).
 
 ## Run locally
